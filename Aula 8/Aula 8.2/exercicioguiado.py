@@ -228,3 +228,24 @@ respostas = {
 
 for numero, resposta in respostas.items():
     print(f"{numero}. {resposta}")
+
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+modelo_final = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+modelo_final.fit(X_temp, y_temp)
+
+y_pred_test = modelo_final.predict(X_test)
+y_prob_test = modelo_final.predict_proba(X_test)[:, 1]
+
+print("\nAvaliação final no teste (LogisticRegression)")
+print(classification_report(y_test, y_pred_test, target_names=dados.target_names))
+print(f"Balanced Accuracy: {balanced_accuracy_score(y_test, y_pred_test):.4f}")
+print(f"ROC AUC:           {roc_auc_score(y_test, y_prob_test):.4f}")
+print(pd.DataFrame(
+    confusion_matrix(y_test, y_pred_test, labels=[0, 1]),
+    index=["Real: malignant", "Real: benign"],
+    columns=["Previsto: malignant", "Previsto: benign"]
+))
